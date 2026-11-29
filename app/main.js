@@ -20,17 +20,17 @@
 // true once it is on screen, so screenshots know when to capture.
 
 import {
-  budgetPage,
   buildCsv,
-  economyPage,
-  jobsPage,
-  methodsPage,
-  missingPage,
-  overviewPage,
-  populationPage,
-  pricesPage,
-  stateTableRows,
-  tradePage,
+  renderBudget,
+  renderEconomy,
+  renderJobs,
+  renderMethods,
+  renderMissing,
+  renderOverview,
+  renderPopulation,
+  renderPrices,
+  renderTrade,
+  stateRows,
 } from "./views.js";
 
 const root = document.getElementById("app");
@@ -42,9 +42,9 @@ const session = {
   economySpan: "all",
   stateScope: "top10",
   stateQuery: "",
-  stateSortKey: "people",
+  stateSortKey: "pop",
   stateSortDir: -1,
-  industrySortKey: "pct",
+  industrySortKey: "share",
   industrySortDir: -1,
   tradeMode: "deficits",
   debtUnit: "total",
@@ -53,14 +53,14 @@ const session = {
 };
 
 const PAGES = {
-  "": { render: () => overviewPage(session), title: "America by the Numbers — United States Statistics" },
-  population: { render: () => populationPage(session), title: "Population | America by the Numbers" },
-  economy: { render: () => economyPage(session), title: "Economy | America by the Numbers" },
-  jobs: { render: () => jobsPage(session), title: "Jobs | America by the Numbers" },
-  prices: { render: () => pricesPage(session), title: "Prices | America by the Numbers" },
-  trade: { render: () => tradePage(session), title: "Trade | America by the Numbers" },
-  budget: { render: () => budgetPage(session), title: "Budget | America by the Numbers" },
-  methods: { render: () => methodsPage(session), title: "Sources & methods | America by the Numbers" },
+  "": { render: () => renderOverview(session), title: "America by the Numbers — United States Statistics" },
+  population: { render: () => renderPopulation(session), title: "Population | America by the Numbers" },
+  economy: { render: () => renderEconomy(session), title: "Economy | America by the Numbers" },
+  jobs: { render: () => renderJobs(session), title: "Jobs | America by the Numbers" },
+  prices: { render: () => renderPrices(session), title: "Prices | America by the Numbers" },
+  trade: { render: () => renderTrade(session), title: "Trade | America by the Numbers" },
+  budget: { render: () => renderBudget(session), title: "Budget | America by the Numbers" },
+  methods: { render: () => renderMethods(session), title: "Sources & methods | America by the Numbers" },
 };
 
 function currentRoute() {
@@ -86,7 +86,7 @@ function paintPage() {
     root.innerHTML = page.render();
   } else {
     document.title = "Not found | America by the Numbers";
-    root.innerHTML = missingPage();
+    root.innerHTML = renderMissing();
   }
   markNav(route);
   window.scrollTo(0, 0);
@@ -123,7 +123,7 @@ root.addEventListener("click", (event) => {
     session.debtUnit = button.dataset.debtUnit;
     paintPage();
   } else if (button.dataset.stateSort) {
-    toggleSort("stateSortKey", "stateSortDir", button.dataset.stateSort, "state");
+    toggleSort("stateSortKey", "stateSortDir", button.dataset.stateSort, "name");
     paintPage();
   } else if (button.dataset.industrySort) {
     toggleSort("industrySortKey", "industrySortDir", button.dataset.industrySort, "industry");
@@ -141,7 +141,7 @@ root.addEventListener("input", (event) => {
   if (event.target.id === "state-search") {
     session.stateQuery = event.target.value;
     const rows = document.getElementById("state-rows");
-    if (rows) rows.innerHTML = stateTableRows(session);
+    if (rows) rows.innerHTML = stateRows(session);
   }
 });
 

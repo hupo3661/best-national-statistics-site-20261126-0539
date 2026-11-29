@@ -1,8 +1,9 @@
-// America by the Numbers — charts as hand-built SVG.
+// America by the Numbers — charts as hand-built SVG, v4.
 //
-// No library and no network: each builder takes numbers and returns an
-// SVG string with a title for screen readers, and the page always sets
-// a data table beside it so the figures can be read either way.
+// No library and no network: each builder takes numbers and hands
+// back an SVG string with a title for screen readers, and the page
+// always sets a data table beside it so the figures can be read
+// either way.
 
 const INK_NAVY = "#14304d";
 const INK_GOLD = "#b7791f";
@@ -66,7 +67,7 @@ function frame({ width, height, axisLabel, padLeft, padRight, padTop, padBottom 
 
 // A line chart with labelled axes, gridlines and a dot on every point.
 // xValues: number[], yValues: number[], label: value -> text.
-export function drawLine({ xValues, yValues, title, label, color = INK_NAVY, chartHeight = 300, axisLabel = "" }) {
+export function lineChart({ xValues, yValues, title, label, color = INK_NAVY, chartHeight = 300, axisLabel = "" }) {
   const width = 760;
   const height = chartHeight;
   const f = frame({ width, height, axisLabel, padLeft: 64, padRight: 18, padTop: axisLabel ? 30 : 14, padBottom: 38 });
@@ -104,7 +105,7 @@ export function drawLine({ xValues, yValues, title, label, color = INK_NAVY, cha
 }
 
 // A vertical bar chart, for yearly changes that can go negative.
-export function drawBars({ xValues, yValues, title, label, color = INK_GREEN, chartHeight = 300, axisLabel = "" }) {
+export function barChart({ xValues, yValues, title, label, color = INK_GREEN, chartHeight = 300, axisLabel = "" }) {
   const width = 760;
   const height = chartHeight;
   const f = frame({ width, height, axisLabel, padLeft: 64, padRight: 18, padTop: axisLabel ? 30 : 14, padBottom: 38 });
@@ -137,7 +138,7 @@ export function drawBars({ xValues, yValues, title, label, color = INK_GREEN, ch
 }
 
 // Horizontal bars for ranked categories (states, partners, sectors).
-export function drawRows({ entries, title, label, color = INK_NAVY, chartHeight = null }) {
+export function rowChart({ entries, title, label, color = INK_NAVY, chartHeight = null }) {
   const rowHeight = 30;
   const height = chartHeight || entries.length * rowHeight + 46;
   const width = 760;
@@ -163,7 +164,7 @@ export function drawRows({ entries, title, label, color = INK_NAVY, chartHeight 
 }
 
 // A donut chart for shares that add to about 100.
-export function drawDonut({ slices, title, edge = 300 }) {
+export function donutChart({ slices, title, edge = 300 }) {
   const centerX = edge / 2;
   const centerY = edge / 2;
   const outer = edge / 2 - 14;

@@ -1,4 +1,4 @@
-/* America by the Numbers — the look of the site.
+/* America by the Numbers — the look of the site, v4.
    One palette, one type scale, no webfonts: everything renders offline,
    so the pages look the same with or without a connection.
    Order: tokens, base, header and nav, page head, stat tiles, panels,
@@ -18,7 +18,7 @@
   --pine: #1f7a6b;
   --sand-bg: #f3e7cd;
   --sand: #b7791f;
-  --hairline: #e7e1d3;
+  --rule: #e7e1d3;
   --edge: #d9d2c2;
   --panel-bg: #ffffff;
   --page-bg: #f6f2ea;
@@ -173,7 +173,7 @@ section.panel > p.hint { margin: 0 0 14px; color: var(--muted); font-size: 14.5p
 .table-scroll { width: 100%; overflow-x: auto; }
 table.figures-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 table.figures-table caption { text-align: left; font-size: 13.5px; color: var(--muted); padding-bottom: 8px; }
-table.figures-table th, table.figures-table td { padding: 9px 10px; border-bottom: 1px solid var(--hairline); text-align: left; }
+table.figures-table th, table.figures-table td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
 table.figures-table th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
 table.figures-table td.num, table.figures-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.figures-table tbody tr:nth-child(even) { background: #faf8f2; }
@@ -205,7 +205,7 @@ table.figures-table th button.sort-btn .sort-arrow { color: var(--sand); }
 svg text { font-family: var(--font-body); }
 .axis-year { fill: var(--muted); font-size: 11px; }
 .axis-num { fill: var(--body-text); font-size: 12px; }
-.grid-line { stroke: var(--hairline); stroke-width: 1; }
+.grid-line { stroke: var(--rule); stroke-width: 1; }
 .axis-line { stroke: #b9b09a; stroke-width: 1; }
 .axis-title { fill: var(--midnight); font-size: 14px; font-weight: 700; }
 
