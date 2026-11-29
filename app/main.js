@@ -20,16 +20,24 @@
 // true once it is on screen, so screenshots know when to capture.
 
 import {
-  renderBudget, renderEconomy, renderJobs, renderMethods, renderMissing,
-  renderOverview, renderPopulation, renderPrices, renderTrade, csvExport,
-  stateRows,
+  budgetPage,
+  buildCsv,
+  economyPage,
+  jobsPage,
+  methodsPage,
+  missingPage,
+  overviewPage,
+  populationPage,
+  pricesPage,
+  stateTableRows,
+  tradePage,
 } from "./views.js";
 
 const root = document.getElementById("app");
 const navBar = document.getElementById("nav");
 
 // Page state, kept while the visitor browses.
-const pageState = {
+const session = {
   overviewMeasure: "nominal",
   economySpan: "all",
   stateScope: "top10",
@@ -44,41 +52,55 @@ const pageState = {
   calcYear: 2015,
 };
 
-const ROUTES = {
-  "": { render: () => renderOverview(pageState), title: "America by the Numbers — United States Statistics" },
-  population: { render: () => renderPopulation(pageState), title: "Population | America by the Numbers" },
-  economy: { render: () => renderEconomy(pageState), title: "Economy | America by the Numbers" },
-  jobs: { render: () => renderJobs(pageState), title: "Jobs | America by the Numbers" },
-  prices: { render: () => renderPrices(pageState), title: "Prices | America by the Numbers" },
-  trade: { render: () => renderTrade(pageState), title: "Trade | America by the Numbers" },
-  budget: { render: () => renderBudget(pageState), title: "Budget | America by the Numbers" },
-  methods: { render: () => renderMethods(pageState), title: "Sources & methods | America by the Numbers" },
+const PAGES = {
+  "": { render: () => overviewPage(session), title: "America by the Numbers — United States Statistics" },
+  population: { render: () => populationPage(session), title: "Population | America by the Numbers" },
+  economy: { render: () => economyPage(session), title: "Economy | America by the Numbers" },
+  jobs: { render: () => jobsPage(session), title: "Jobs | America by the Numbers" },
+  prices: { render: () => pricesPage(session), title: "Prices | America by the Numbers" },
+  trade: { render: () => tradePage(session), title: "Trade | America by the Numbers" },
+  budget: { render: () => budgetPage(session), title: "Budget | America by the Numbers" },
+  methods: { render: () => methodsPage(session), title: "Sources & methods | America by the Numbers" },
 };
 
-function routeNow() {
+function currentRoute() {
   const match = location.hash.match(/^#\/([^/?#]*)/);
   return match ? decodeURIComponent(match[1]) : "";
 }
 
-function render() {
-  window.__shotReady = false;
-  const route = routeNow();
-  const page = ROUTES[route];
-  if (page) {
-    document.title = page.title;
-    root.innerHTML = page.render();
-  } else {
-    document.title = "Not found | America by the Numbers";
-    root.innerHTML = renderMissing();
-  }
+function markNav(route) {
   for (const link of navBar.querySelectorAll("a")) {
     const on = link.dataset.route === route;
     link.classList.toggle("active", on);
     if (on) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+}
+
+function paintPage() {
+  window.__shotReady = false;
+  const route = currentRoute();
+  const page = PAGES[route];
+  if (page) {
+    document.title = page.title;
+    root.innerHTML = page.render();
+  } else {
+    document.title = "Not found | America by the Numbers";
+    root.innerHTML = missingPage();
+  }
+  markNav(route);
   window.scrollTo(0, 0);
   window.__shotReady = true;
+}
+
+function toggleSort(stateKey, dirKey, key, ascendingKey) {
+  // First click on a column picks its natural direction (names go
+  // A-to-Z, numbers go largest first); clicking again flips it.
+  if (session[stateKey] === key) session[dirKey] *= -1;
+  else {
+    session[stateKey] = key;
+    session[dirKey] = key === ascendingKey ? 1 : -1;
+  }
 }
 
 // One delegated listener for every button on the page.
@@ -86,40 +108,30 @@ root.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.overviewMeasure) {
-    pageState.overviewMeasure = button.dataset.overviewMeasure;
-    render();
+    session.overviewMeasure = button.dataset.overviewMeasure;
+    paintPage();
   } else if (button.dataset.economySpan) {
-    pageState.economySpan = button.dataset.economySpan;
-    render();
+    session.economySpan = button.dataset.economySpan;
+    paintPage();
   } else if (button.dataset.stateScope) {
-    pageState.stateScope = button.dataset.stateScope;
-    render();
+    session.stateScope = button.dataset.stateScope;
+    paintPage();
   } else if (button.dataset.tradeMode) {
-    pageState.tradeMode = button.dataset.tradeMode;
-    render();
+    session.tradeMode = button.dataset.tradeMode;
+    paintPage();
   } else if (button.dataset.debtUnit) {
-    pageState.debtUnit = button.dataset.debtUnit;
-    render();
+    session.debtUnit = button.dataset.debtUnit;
+    paintPage();
   } else if (button.dataset.stateSort) {
-    const key = button.dataset.stateSort;
-    if (pageState.stateSortKey === key) pageState.stateSortDir *= -1;
-    else {
-      pageState.stateSortKey = key;
-      pageState.stateSortDir = key === "name" ? 1 : -1;
-    }
-    render();
+    toggleSort("stateSortKey", "stateSortDir", button.dataset.stateSort, "state");
+    paintPage();
   } else if (button.dataset.industrySort) {
-    const key = button.dataset.industrySort;
-    if (pageState.industrySortKey === key) pageState.industrySortDir *= -1;
-    else {
-      pageState.industrySortKey = key;
-      pageState.industrySortDir = key === "sector" ? 1 : -1;
-    }
-    render();
+    toggleSort("industrySortKey", "industrySortDir", button.dataset.industrySort, "industry");
+    paintPage();
   } else if (button.id === "calc-go") {
-    solveCalculator();
+    runCalculator();
   } else if (button.id === "download-csv") {
-    downloadCsv();
+    saveCsv();
   }
 });
 
@@ -127,9 +139,9 @@ root.addEventListener("click", (event) => {
 // the cursor stays in the box while typing.
 root.addEventListener("input", (event) => {
   if (event.target.id === "state-search") {
-    pageState.stateQuery = event.target.value;
+    session.stateQuery = event.target.value;
     const rows = document.getElementById("state-rows");
-    if (rows) rows.innerHTML = stateRows(pageState);
+    if (rows) rows.innerHTML = stateTableRows(session);
   }
 });
 
@@ -137,27 +149,27 @@ root.addEventListener("input", (event) => {
 root.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && (event.target.id === "calc-amount" || event.target.id === "calc-year")) {
     event.preventDefault();
-    solveCalculator();
+    runCalculator();
   }
 });
 
-function solveCalculator() {
+function runCalculator() {
   const sumInput = document.getElementById("calc-amount");
   const fromSelect = document.getElementById("calc-year");
   if (!sumInput || !fromSelect) return;
   const sum = Math.max(1, Math.min(100000000, Math.round(Number(sumInput.value) || 100)));
   const from = Number(fromSelect.value) || 2015;
-  pageState.calcAmount = sum;
-  pageState.calcYear = from;
-  render();
+  session.calcAmount = sum;
+  session.calcYear = from;
+  paintPage();
   const again = document.getElementById("calc-amount");
   if (again) again.focus();
 }
 
-function downloadCsv() {
+function saveCsv() {
   const note = document.getElementById("csv-status");
   try {
-    const blob = new Blob([csvExport()], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([buildCsv()], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -172,5 +184,5 @@ function downloadCsv() {
   }
 }
 
-window.addEventListener("hashchange", paint);
-render();
+window.addEventListener("hashchange", paintPage);
+paintPage();
